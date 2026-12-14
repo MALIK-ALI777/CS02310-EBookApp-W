@@ -19,6 +19,7 @@
             android:padding="12dp">
 
             <FrameLayout
+                android:id="@+id/coverBox"
                 android:layout_width="80dp"
                 android:layout_height="110dp"
                 android:background="@drawable/bg_cover"
@@ -44,6 +45,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:maxLines="2"
+                    android:id="@+id/tvBookTitle"
                     android:text="Book Title"
                     android:textColor="@color/ebook_text"
                     android:textSize="16sp"
@@ -53,6 +55,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:id="@+id/tvBookAuthor"
                     android:text="Author Name"
                     android:textColor="@color/ebook_text_secondary"
                     android:textSize="13sp" />
@@ -66,14 +69,19 @@
                     android:paddingTop="4dp"
                     android:paddingEnd="10dp"
                     android:paddingBottom="4dp"
+                    android:id="@+id/tvBookCategory"
                     android:text="Category"
                     android:textColor="@color/ebook_primary"
                     android:textSize="11sp" />
             </LinearLayout>
 
             <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:id="@+id/btnFav"
+                android:layout_width="36dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="4dp"
+                android:layout_height="36dp"
                 android:contentDescription="Favorite"
                 android:src="@drawable/ic_favorite_border" />
         </LinearLayout>

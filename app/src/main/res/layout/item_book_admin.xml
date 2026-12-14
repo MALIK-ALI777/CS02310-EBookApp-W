@@ -19,6 +19,7 @@
             android:padding="10dp">
 
             <FrameLayout
+                android:id="@+id/coverBoxAdmin"
                 android:layout_width="56dp"
                 android:layout_height="76dp"
                 android:background="@drawable/bg_cover"
@@ -44,6 +45,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:maxLines="2"
+                    android:id="@+id/tvAdminTitle"
                     android:text="Book Title"
                     android:textColor="@color/ebook_text"
                     android:textSize="15sp"
@@ -53,6 +55,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:id="@+id/tvAdminAuthorCat"
                     android:text="Author • Category"
                     android:textColor="@color/ebook_text_secondary"
                     android:textSize="12sp" />

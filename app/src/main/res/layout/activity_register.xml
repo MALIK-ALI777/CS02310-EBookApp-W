@@ -112,11 +112,21 @@
             android:textColorHint="@color/ebook_text_secondary"
             android:textSize="14sp" />
 
+        <TextView
+            android:id="@+id/tvRegError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:textColor="#D32F2F"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
         <Button
             android:id="@+id/btnRegister"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="16dp"
             android:backgroundTint="@color/ebook_primary"
             android:text="Register"
             android:textColor="@color/ebook_white"
