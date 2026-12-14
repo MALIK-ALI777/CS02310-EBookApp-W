@@ -8,6 +8,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -49,6 +50,7 @@ public class ManageBooksActivity extends AppCompatActivity
                 startActivity(new Intent(ManageBooksActivity.this, AddBookActivity.class)));
 
         tvLogout.setOnClickListener(v -> {
+            new SessionManager(this).clearSession();
             Intent intent = new Intent(ManageBooksActivity.this, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
@@ -71,9 +73,16 @@ public class ManageBooksActivity extends AppCompatActivity
 
     @Override
     public void onDeleteClick(Book book) {
-        BookData.books.remove(book);
-        adapter.notifyDataSetChanged();
-        updateCount();
-        Toast.makeText(this, "Book removed", Toast.LENGTH_SHORT).show();
+        new AlertDialog.Builder(this)
+                .setTitle("Remove book")
+                .setMessage("Are you sure you want to remove \"" + book.getTitle() + "\"?")
+                .setPositiveButton("Remove", (dialog, which) -> {
+                    BookData.books.remove(book);
+                    adapter.notifyDataSetChanged();
+                    updateCount();
+                    Toast.makeText(this, "Book removed", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 }

@@ -1,6 +1,8 @@
 package com.example.ebookapp;
 
 import android.os.Bundle;
+import android.util.Patterns;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -15,6 +17,9 @@ import androidx.core.view.WindowInsetsCompat;
 // Create a new reader account.
 public class RegisterActivity extends AppCompatActivity {
 
+    private EditText etName, etRegEmail, etRegPassword, etConfirmPassword;
+    private TextView tvRegError;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -26,20 +31,58 @@ public class RegisterActivity extends AppCompatActivity {
             return insets;
         });
 
-        EditText etName = findViewById(R.id.etName);
-        EditText etRegEmail = findViewById(R.id.etRegEmail);
-        EditText etRegPassword = findViewById(R.id.etRegPassword);
-        EditText etConfirmPassword = findViewById(R.id.etConfirmPassword);
+        etName = findViewById(R.id.etName);
+        etRegEmail = findViewById(R.id.etRegEmail);
+        etRegPassword = findViewById(R.id.etRegPassword);
+        etConfirmPassword = findViewById(R.id.etConfirmPassword);
+        tvRegError = findViewById(R.id.tvRegError);
         Button btnRegister = findViewById(R.id.btnRegister);
         TextView tvLogin = findViewById(R.id.tvLogin);
 
-        btnRegister.setOnClickListener(v -> {
-            // Lab 2: account is "created" and we go back to Login.
-            // Validation and saving the user come in Lab 3 and Lab 4.
-            Toast.makeText(this, "Account created, please login", Toast.LENGTH_SHORT).show();
-            finish();
-        });
-
+        btnRegister.setOnClickListener(v -> register());
         tvLogin.setOnClickListener(v -> finish());
+    }
+
+    private void register() {
+        String name = etName.getText().toString().trim();
+        String email = etRegEmail.getText().toString().trim();
+        String password = etRegPassword.getText().toString().trim();
+        String confirm = etConfirmPassword.getText().toString().trim();
+
+        if (name.isEmpty()) {
+            showError("Please enter your full name");
+            return;
+        }
+        if (email.isEmpty()) {
+            showError("Please enter your email");
+            return;
+        }
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            showError("Please enter a valid email address");
+            return;
+        }
+        if (password.isEmpty()) {
+            showError("Please enter a password");
+            return;
+        }
+        if (password.length() < 4) {
+            showError("Password must be at least 4 characters");
+            return;
+        }
+        if (!password.equals(confirm)) {
+            showError("Passwords do not match");
+            return;
+        }
+
+        tvRegError.setVisibility(View.GONE);
+        // Lab 3: remember the account on the device. Lab 4 saves it in SQLite.
+        new SessionManager(this).saveRegisteredUser(name, email, password);
+        Toast.makeText(this, "Account created, please login", Toast.LENGTH_SHORT).show();
+        finish();
+    }
+
+    private void showError(String message) {
+        tvRegError.setText(message);
+        tvRegError.setVisibility(View.VISIBLE);
     }
 }

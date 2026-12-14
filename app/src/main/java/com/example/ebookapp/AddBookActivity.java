@@ -15,6 +15,9 @@ import androidx.core.view.WindowInsetsCompat;
 // Admin form to add a new book to the list.
 public class AddBookActivity extends AppCompatActivity {
 
+    private EditText etBookTitle, etBookAuthor, etBookCategory,
+            etBookPages, etBookDescription, etBookContent;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -27,38 +30,50 @@ public class AddBookActivity extends AppCompatActivity {
         });
 
         ImageView btnBack = findViewById(R.id.btnBack);
-        EditText etBookTitle = findViewById(R.id.etBookTitle);
-        EditText etBookAuthor = findViewById(R.id.etBookAuthor);
-        EditText etBookCategory = findViewById(R.id.etBookCategory);
-        EditText etBookPages = findViewById(R.id.etBookPages);
-        EditText etBookDescription = findViewById(R.id.etBookDescription);
-        EditText etBookContent = findViewById(R.id.etBookContent);
+        etBookTitle = findViewById(R.id.etBookTitle);
+        etBookAuthor = findViewById(R.id.etBookAuthor);
+        etBookCategory = findViewById(R.id.etBookCategory);
+        etBookPages = findViewById(R.id.etBookPages);
+        etBookDescription = findViewById(R.id.etBookDescription);
+        etBookContent = findViewById(R.id.etBookContent);
         Button btnSaveBook = findViewById(R.id.btnSaveBook);
 
         btnBack.setOnClickListener(v -> finish());
+        btnSaveBook.setOnClickListener(v -> saveBook());
+    }
 
-        btnSaveBook.setOnClickListener(v -> {
-            String title = etBookTitle.getText().toString().trim();
-            String author = etBookAuthor.getText().toString().trim();
-            String category = etBookCategory.getText().toString().trim();
-            String description = etBookDescription.getText().toString().trim();
-            String content = etBookContent.getText().toString().trim();
+    private void saveBook() {
+        String title = etBookTitle.getText().toString().trim();
+        String author = etBookAuthor.getText().toString().trim();
+        String category = etBookCategory.getText().toString().trim();
+        String pagesText = etBookPages.getText().toString().trim();
+        String description = etBookDescription.getText().toString().trim();
+        String content = etBookContent.getText().toString().trim();
 
-            int pages = 100;
-            try {
-                pages = Integer.parseInt(etBookPages.getText().toString().trim());
-            } catch (NumberFormatException e) {
-                pages = 100;
-            }
+        if (title.isEmpty()) { etBookTitle.setError("Title is required"); return; }
+        if (author.isEmpty()) { etBookAuthor.setError("Author is required"); return; }
+        if (category.isEmpty()) { etBookCategory.setError("Category is required"); return; }
+        if (pagesText.isEmpty()) { etBookPages.setError("Pages are required"); return; }
 
-            String[] colors = {"orange", "blue", "green", "red", "purple"};
-            String color = colors[BookData.books.size() % colors.length];
+        int pages;
+        try {
+            pages = Integer.parseInt(pagesText);
+            if (pages <= 0) throw new NumberFormatException();
+        } catch (NumberFormatException e) {
+            etBookPages.setError("Enter a valid number of pages");
+            return;
+        }
 
-            Book book = new Book(BookData.nextId(), title, author, category, pages,
-                    4.5, description, content, color);
-            BookData.books.add(book);
-            Toast.makeText(this, "Book added", Toast.LENGTH_SHORT).show();
-            finish();
-        });
+        if (description.isEmpty()) { etBookDescription.setError("Description is required"); return; }
+        if (content.isEmpty()) { etBookContent.setError("Book text is required"); return; }
+
+        String[] colors = {"orange", "blue", "green", "red", "purple"};
+        String color = colors[BookData.books.size() % colors.length];
+
+        Book book = new Book(BookData.nextId(), title, author, category, pages,
+                4.5, description, content, color);
+        BookData.books.add(book);
+        Toast.makeText(this, "Book added", Toast.LENGTH_SHORT).show();
+        finish();
     }
 }

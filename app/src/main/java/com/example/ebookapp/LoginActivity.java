@@ -2,6 +2,8 @@ package com.example.ebookapp;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Patterns;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -16,12 +18,22 @@ import androidx.core.view.WindowInsetsCompat;
 // First screen of the app. The user picks a role (User or Admin) and logs in.
 public class LoginActivity extends AppCompatActivity {
 
-    private TextView tvRoleUser, tvRoleAdmin;
+    private TextView tvRoleUser, tvRoleAdmin, tvLoginError;
+    private EditText etEmail, etPassword;
     private boolean isAdmin = false;
+    private SessionManager session;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        session = new SessionManager(this);
+
+        // If a session already exists, skip the login screen.
+        if (session.isLoggedIn()) {
+            openHome(session.getRole());
+            return;
+        }
+
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -32,32 +44,76 @@ public class LoginActivity extends AppCompatActivity {
 
         tvRoleUser = findViewById(R.id.tvRoleUser);
         tvRoleAdmin = findViewById(R.id.tvRoleAdmin);
-        EditText etEmail = findViewById(R.id.etEmail);
-        EditText etPassword = findViewById(R.id.etPassword);
+        tvLoginError = findViewById(R.id.tvLoginError);
+        etEmail = findViewById(R.id.etEmail);
+        etPassword = findViewById(R.id.etPassword);
         Button btnLogin = findViewById(R.id.btnLogin);
         TextView tvRegister = findViewById(R.id.tvRegister);
 
         tvRoleUser.setOnClickListener(v -> selectRole(false));
         tvRoleAdmin.setOnClickListener(v -> selectRole(true));
-
-        btnLogin.setOnClickListener(v -> {
-            // Lab 2: go straight to the right home screen for the selected role.
-            // Real checking of email and password is added in Lab 3.
-            if (isAdmin) {
-                startActivity(new Intent(LoginActivity.this, ManageBooksActivity.class));
-            } else {
-                startActivity(new Intent(LoginActivity.this, MainActivity.class));
-            }
-            finish();
-        });
-
+        btnLogin.setOnClickListener(v -> login());
         tvRegister.setOnClickListener(v ->
                 startActivity(new Intent(LoginActivity.this, RegisterActivity.class)));
+    }
+
+    private void login() {
+        String email = etEmail.getText().toString().trim();
+        String password = etPassword.getText().toString().trim();
+
+        if (email.isEmpty()) {
+            showError("Please enter your email");
+            return;
+        }
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            showError("Please enter a valid email address");
+            return;
+        }
+        if (password.isEmpty()) {
+            showError("Please enter your password");
+            return;
+        }
+
+        if (isAdmin) {
+            // Only the admin account can log in as admin.
+            if (!email.equalsIgnoreCase("admin@ebook.com") || !password.equals("admin123")) {
+                showError("Invalid admin email or password");
+                return;
+            }
+        } else {
+            // If this email was registered in the app, the password must match.
+            String regEmail = session.getRegisteredEmail();
+            if (regEmail != null && regEmail.equalsIgnoreCase(email)
+                    && !password.equals(session.getRegisteredPassword())) {
+                showError("Incorrect password for this account");
+                return;
+            }
+        }
+
+        tvLoginError.setVisibility(View.GONE);
+        String role = isAdmin ? "admin" : "user";
+        session.saveSession(email, role);
+        openHome(role);
+    }
+
+    private void openHome(String role) {
+        if ("admin".equals(role)) {
+            startActivity(new Intent(LoginActivity.this, ManageBooksActivity.class));
+        } else {
+            startActivity(new Intent(LoginActivity.this, MainActivity.class));
+        }
+        finish();
+    }
+
+    private void showError(String message) {
+        tvLoginError.setText(message);
+        tvLoginError.setVisibility(View.VISIBLE);
     }
 
     // Highlights the selected role chip and un-highlights the other one.
     private void selectRole(boolean admin) {
         isAdmin = admin;
+        tvLoginError.setVisibility(View.GONE);
         if (admin) {
             tvRoleAdmin.setBackgroundResource(R.drawable.bg_chip_selected);
             tvRoleAdmin.setTextColor(ContextCompat.getColor(this, R.color.ebook_white));

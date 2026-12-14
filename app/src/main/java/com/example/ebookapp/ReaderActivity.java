@@ -1,19 +1,30 @@
 package com.example.ebookapp;
 
+import android.graphics.Color;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-// Reading screen. Lab 2 loads the book text; font size, night mode and
-// paging controls are wired in Lab 3.
+import java.util.ArrayList;
+
+// Reading screen with font size controls, night mode and simple paging.
 public class ReaderActivity extends AppCompatActivity {
+
+    private TextView tvReaderText, tvPage;
+    private ScrollView scrollReader;
+    private ArrayList<String> pages;
+    private int currentPage = 0;
+    private float fontSize = 18f;
+    private boolean nightMode = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,17 +42,89 @@ public class ReaderActivity extends AppCompatActivity {
 
         ImageView btnBack = findViewById(R.id.btnBack);
         TextView tvReaderTitle = findViewById(R.id.tvReaderTitle);
-        TextView tvReaderText = findViewById(R.id.tvReaderText);
-        TextView tvPage = findViewById(R.id.tvPage);
+        TextView btnFontMinus = findViewById(R.id.btnFontMinus);
+        TextView btnFontPlus = findViewById(R.id.btnFontPlus);
+        ImageView btnNight = findViewById(R.id.btnNight);
+        tvReaderText = findViewById(R.id.tvReaderText);
+        scrollReader = findViewById(R.id.scrollReader);
+        tvPage = findViewById(R.id.tvPage);
         Button btnPrev = findViewById(R.id.btnPrev);
         Button btnNext = findViewById(R.id.btnNext);
 
+        pages = new ArrayList<>();
         if (book != null) {
             tvReaderTitle.setText(book.getTitle());
-            tvReaderText.setText(book.getContent());
+            pages = splitIntoPages(book.getContent());
         }
-        tvPage.setText("Page 1 of 1");
+        if (pages.isEmpty()) pages.add("No content available for this book.");
+        showPage();
 
         btnBack.setOnClickListener(v -> finish());
+
+        btnFontPlus.setOnClickListener(v -> {
+            if (fontSize < 26f) fontSize += 2f;
+            tvReaderText.setTextSize(fontSize);
+        });
+
+        btnFontMinus.setOnClickListener(v -> {
+            if (fontSize > 14f) fontSize -= 2f;
+            tvReaderText.setTextSize(fontSize);
+        });
+
+        btnNight.setOnClickListener(v -> toggleNightMode());
+
+        btnPrev.setOnClickListener(v -> {
+            if (currentPage > 0) {
+                currentPage--;
+                showPage();
+            }
+        });
+
+        btnNext.setOnClickListener(v -> {
+            if (currentPage < pages.size() - 1) {
+                currentPage++;
+                showPage();
+            }
+        });
+    }
+
+    // Simple paging: two paragraphs per page.
+    private ArrayList<String> splitIntoPages(String content) {
+        ArrayList<String> result = new ArrayList<>();
+        if (content == null || content.trim().isEmpty()) return result;
+        String[] paragraphs = content.split("\n\n");
+        StringBuilder page = new StringBuilder();
+        int count = 0;
+        for (String paragraph : paragraphs) {
+            if (page.length() > 0) page.append("\n\n");
+            page.append(paragraph.trim());
+            count++;
+            if (count == 2) {
+                result.add(page.toString());
+                page = new StringBuilder();
+                count = 0;
+            }
+        }
+        if (page.length() > 0) result.add(page.toString());
+        return result;
+    }
+
+    private void showPage() {
+        tvReaderText.setText(pages.get(currentPage));
+        tvPage.setText("Page " + (currentPage + 1) + " of " + pages.size());
+        scrollReader.scrollTo(0, 0);
+    }
+
+    private void toggleNightMode() {
+        nightMode = !nightMode;
+        if (nightMode) {
+            scrollReader.setBackgroundColor(Color.parseColor("#121212"));
+            tvReaderText.setTextColor(Color.parseColor("#E5E7EB"));
+        } else {
+            scrollReader.setBackgroundColor(
+                    ContextCompat.getColor(this, R.color.ebook_bg));
+            tvReaderText.setTextColor(
+                    ContextCompat.getColor(this, R.color.ebook_text));
+        }
     }
 }
