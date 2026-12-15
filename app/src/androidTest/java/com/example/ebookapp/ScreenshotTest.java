@@ -17,7 +17,8 @@ import org.junit.runner.RunWith;
 import java.io.File;
 
 // Walks through every screen of the app on the emulator and saves a PNG
-// screenshot of each one to the app's external files folder, so the
+// screenshot of each one into the additionalTestOutputDir folder, which
+// AGP pulls back to the build machine before uninstalling the app, so the
 // project document and slides can use real screenshots. Each screen is
 // captured independently so one slow screen cannot block the rest.
 @RunWith(AndroidJUnit4.class)
@@ -31,7 +32,15 @@ public class ScreenshotTest {
     public void setUp() {
         context = ApplicationProvider.getApplicationContext();
         device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
-        shotDir = new File(context.getExternalFilesDir(null), "screenshots");
+        // AGP pulls additionalTestOutputDir back to the build machine;
+        // the external files folder would be deleted on uninstall.
+        String outDir = InstrumentationRegistry.getArguments()
+                .getString("additionalTestOutputDir");
+        if (outDir != null && !outDir.isEmpty()) {
+            shotDir = new File(outDir);
+        } else {
+            shotDir = new File(context.getExternalFilesDir(null), "screenshots");
+        }
         if (!shotDir.exists()) {
             shotDir.mkdirs();
         }
