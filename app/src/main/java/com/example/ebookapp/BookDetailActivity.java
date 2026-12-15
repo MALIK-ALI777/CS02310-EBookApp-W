@@ -7,6 +7,7 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -87,6 +88,9 @@ public class BookDetailActivity extends AppCompatActivity {
             boolean nowFavorite = db.toggleFavorite(session.getUserId(), book.getId());
             book.setFavorite(nowFavorite);
             updateFavoriteButton();
+            Toast.makeText(this,
+                    nowFavorite ? "Added to favorites" : "Removed from favorites",
+                    Toast.LENGTH_SHORT).show();
         });
     }
 

@@ -78,6 +78,13 @@ public class ManageBooksActivity extends AppCompatActivity
     }
 
     @Override
+    public void onEditClick(Book book) {
+        Intent intent = new Intent(ManageBooksActivity.this, EditBookActivity.class);
+        intent.putExtra("bookId", book.getId());
+        startActivity(intent);
+    }
+
+    @Override
     public void onDeleteClick(Book book) {
         new AlertDialog.Builder(this)
                 .setTitle("Remove book")

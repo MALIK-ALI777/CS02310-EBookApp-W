@@ -22,6 +22,7 @@ public class AdminBookAdapter extends RecyclerView.Adapter<AdminBookAdapter.Admi
 
     public interface OnDeleteClickListener {
         void onDeleteClick(Book book);
+        void onEditClick(Book book);
     }
 
     private final Context context;
@@ -54,6 +55,7 @@ public class AdminBookAdapter extends RecyclerView.Adapter<AdminBookAdapter.Admi
                 .error(R.drawable.ic_book)
                 .into(holder.imgCoverAdmin);
         holder.btnDelete.setOnClickListener(v -> listener.onDeleteClick(book));
+        holder.btnEdit.setOnClickListener(v -> listener.onEditClick(book));
     }
 
     @Override
@@ -65,7 +67,7 @@ public class AdminBookAdapter extends RecyclerView.Adapter<AdminBookAdapter.Admi
         FrameLayout coverBoxAdmin;
         ImageView imgCoverAdmin;
         TextView tvAdminTitle, tvAdminAuthorCat;
-        ImageView btnDelete;
+        ImageView btnDelete, btnEdit;
 
         AdminViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -74,6 +76,7 @@ public class AdminBookAdapter extends RecyclerView.Adapter<AdminBookAdapter.Admi
             tvAdminTitle = itemView.findViewById(R.id.tvAdminTitle);
             tvAdminAuthorCat = itemView.findViewById(R.id.tvAdminAuthorCat);
             btnDelete = itemView.findViewById(R.id.btnDelete);
+            btnEdit = itemView.findViewById(R.id.btnEdit);
         }
     }
 }
