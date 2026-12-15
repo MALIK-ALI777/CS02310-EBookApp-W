@@ -1,0 +1,217 @@
+package com.example.ebookapp;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+
+import java.util.ArrayList;
+
+// SQLite database for the app: users, books and per-user favorites.
+// On first run it seeds one admin account and the sample books.
+public class DBHelper extends SQLiteOpenHelper {
+
+    private static final String DATABASE_NAME = "ebook.db";
+    private static final int DATABASE_VERSION = 1;
+
+    public DBHelper(Context context) {
+        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+    }
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE users (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "name TEXT, " +
+                "email TEXT UNIQUE, " +
+                "password TEXT, " +
+                "role TEXT)");
+
+        db.execSQL("CREATE TABLE books (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "title TEXT, " +
+                "author TEXT, " +
+                "category TEXT, " +
+                "pages INTEGER, " +
+                "rating REAL, " +
+                "description TEXT, " +
+                "content TEXT, " +
+                "cover_color TEXT)");
+
+        db.execSQL("CREATE TABLE favorites (" +
+                "user_id INTEGER, " +
+                "book_id INTEGER, " +
+                "PRIMARY KEY (user_id, book_id))");
+
+        // Seed the admin account. Admins are never created from Register.
+        ContentValues admin = new ContentValues();
+        admin.put("name", "Admin");
+        admin.put("email", "admin@ebook.com");
+        admin.put("password", "admin123");
+        admin.put("role", "admin");
+        db.insert("users", null, admin);
+
+        // Seed the sample books.
+        for (Book book : BookData.createBooks()) {
+            db.insert("books", null, bookValues(book));
+        }
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        db.execSQL("DROP TABLE IF EXISTS favorites");
+        db.execSQL("DROP TABLE IF EXISTS books");
+        db.execSQL("DROP TABLE IF EXISTS users");
+        onCreate(db);
+    }
+
+    private ContentValues bookValues(Book book) {
+        ContentValues values = new ContentValues();
+        values.put("title", book.getTitle());
+        values.put("author", book.getAuthor());
+        values.put("category", book.getCategory());
+        values.put("pages", book.getPages());
+        values.put("rating", book.getRating());
+        values.put("description", book.getDescription());
+        values.put("content", book.getContent());
+        values.put("cover_color", book.getCoverColor());
+        return values;
+    }
+
+    private Book bookFromCursor(Cursor cursor) {
+        return new Book(
+                cursor.getInt(cursor.getColumnIndexOrThrow("id")),
+                cursor.getString(cursor.getColumnIndexOrThrow("title")),
+                cursor.getString(cursor.getColumnIndexOrThrow("author")),
+                cursor.getString(cursor.getColumnIndexOrThrow("category")),
+                cursor.getInt(cursor.getColumnIndexOrThrow("pages")),
+                cursor.getDouble(cursor.getColumnIndexOrThrow("rating")),
+                cursor.getString(cursor.getColumnIndexOrThrow("description")),
+                cursor.getString(cursor.getColumnIndexOrThrow("content")),
+                cursor.getString(cursor.getColumnIndexOrThrow("cover_color")));
+    }
+
+    // ---------- Users ----------
+
+    // Returns true if the user was created, false if the email already exists.
+    public boolean registerUser(String name, String email, String password) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put("name", name);
+        values.put("email", email);
+        values.put("password", password);
+        values.put("role", "user");
+        long result = db.insert("users", null, values);
+        return result != -1;
+    }
+
+    // Returns the user's role ("user" or "admin"), or null if login fails.
+    public String loginUser(String email, String password) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.query("users", new String[]{"role"},
+                "email = ? AND password = ?",
+                new String[]{email, password}, null, null, null);
+        String role = null;
+        if (cursor.moveToFirst()) {
+            role = cursor.getString(0);
+        }
+        cursor.close();
+        return role;
+    }
+
+    public int getUserId(String email) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.query("users", new String[]{"id"},
+                "email = ?", new String[]{email}, null, null, null);
+        int id = -1;
+        if (cursor.moveToFirst()) {
+            id = cursor.getInt(0);
+        }
+        cursor.close();
+        return id;
+    }
+
+    // ---------- Books ----------
+
+    public ArrayList<Book> getAllBooks() {
+        ArrayList<Book> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.query("books", null, null, null, null, null, "id ASC");
+        while (cursor.moveToNext()) {
+            list.add(bookFromCursor(cursor));
+        }
+        cursor.close();
+        return list;
+    }
+
+    public Book getBookById(int id) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.query("books", null, "id = ?",
+                new String[]{String.valueOf(id)}, null, null, null);
+        Book book = null;
+        if (cursor.moveToFirst()) {
+            book = bookFromCursor(cursor);
+        }
+        cursor.close();
+        return book;
+    }
+
+    public long addBook(Book book) {
+        SQLiteDatabase db = getWritableDatabase();
+        return db.insert("books", null, bookValues(book));
+    }
+
+    public void deleteBook(int bookId) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.delete("favorites", "book_id = ?", new String[]{String.valueOf(bookId)});
+        db.delete("books", "id = ?", new String[]{String.valueOf(bookId)});
+    }
+
+    // ---------- Favorites ----------
+
+    public boolean isFavorite(int userId, int bookId) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.query("favorites", null,
+                "user_id = ? AND book_id = ?",
+                new String[]{String.valueOf(userId), String.valueOf(bookId)},
+                null, null, null);
+        boolean exists = cursor.moveToFirst();
+        cursor.close();
+        return exists;
+    }
+
+    // Adds the favorite if it is missing, removes it if it exists.
+    // Returns the new state: true means the book is now a favorite.
+    public boolean toggleFavorite(int userId, int bookId) {
+        SQLiteDatabase db = getWritableDatabase();
+        if (isFavorite(userId, bookId)) {
+            db.delete("favorites", "user_id = ? AND book_id = ?",
+                    new String[]{String.valueOf(userId), String.valueOf(bookId)});
+            return false;
+        } else {
+            ContentValues values = new ContentValues();
+            values.put("user_id", userId);
+            values.put("book_id", bookId);
+            db.insert("favorites", null, values);
+            return true;
+        }
+    }
+
+    public ArrayList<Book> getFavoriteBooks(int userId) {
+        ArrayList<Book> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.rawQuery(
+                "SELECT books.* FROM books " +
+                        "INNER JOIN favorites ON books.id = favorites.book_id " +
+                        "WHERE favorites.user_id = ? ORDER BY books.id ASC",
+                new String[]{String.valueOf(userId)});
+        while (cursor.moveToNext()) {
+            Book book = bookFromCursor(cursor);
+            book.setFavorite(true);
+            list.add(book);
+        }
+        cursor.close();
+        return list;
+    }
+}

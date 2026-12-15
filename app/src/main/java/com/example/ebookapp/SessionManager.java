@@ -8,6 +8,7 @@ import android.content.SharedPreferences;
 public class SessionManager {
 
     private static final String PREF_NAME = "ebook_session";
+    private static final String KEY_USER_ID = "user_id";
     private static final String KEY_EMAIL = "email";
     private static final String KEY_ROLE = "role";
 
@@ -17,8 +18,9 @@ public class SessionManager {
         prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
     }
 
-    public void saveSession(String email, String role) {
+    public void saveSession(int userId, String email, String role) {
         prefs.edit()
+                .putInt(KEY_USER_ID, userId)
                 .putString(KEY_EMAIL, email)
                 .putString(KEY_ROLE, role)
                 .apply();
@@ -26,6 +28,10 @@ public class SessionManager {
 
     public boolean isLoggedIn() {
         return prefs.getString(KEY_EMAIL, null) != null;
+    }
+
+    public int getUserId() {
+        return prefs.getInt(KEY_USER_ID, -1);
     }
 
     public String getEmail() {
@@ -38,23 +44,5 @@ public class SessionManager {
 
     public void clearSession() {
         prefs.edit().clear().apply();
-    }
-
-    // Lab 3 only: remember the last registered account so login can check it.
-    // In Lab 4 users are stored in the SQLite database instead.
-    public void saveRegisteredUser(String name, String email, String password) {
-        prefs.edit()
-                .putString("reg_name", name)
-                .putString("reg_email", email)
-                .putString("reg_password", password)
-                .apply();
-    }
-
-    public String getRegisteredEmail() {
-        return prefs.getString("reg_email", null);
-    }
-
-    public String getRegisteredPassword() {
-        return prefs.getString("reg_password", null);
     }
 }

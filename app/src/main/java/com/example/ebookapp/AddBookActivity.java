@@ -67,12 +67,13 @@ public class AddBookActivity extends AppCompatActivity {
         if (description.isEmpty()) { etBookDescription.setError("Description is required"); return; }
         if (content.isEmpty()) { etBookContent.setError("Book text is required"); return; }
 
+        DBHelper db = new DBHelper(this);
         String[] colors = {"orange", "blue", "green", "red", "purple"};
-        String color = colors[BookData.books.size() % colors.length];
+        String color = colors[db.getAllBooks().size() % colors.length];
 
-        Book book = new Book(BookData.nextId(), title, author, category, pages,
+        Book book = new Book(0, title, author, category, pages,
                 4.5, description, content, color);
-        BookData.books.add(book);
+        db.addBook(book);
         Toast.makeText(this, "Book added", Toast.LENGTH_SHORT).show();
         finish();
     }

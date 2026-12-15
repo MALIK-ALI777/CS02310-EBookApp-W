@@ -74,9 +74,14 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
+        // Save the new reader in the database (role is always "user").
+        boolean created = new DBHelper(this).registerUser(name, email, password);
+        if (!created) {
+            showError("An account with this email already exists");
+            return;
+        }
+
         tvRegError.setVisibility(View.GONE);
-        // Lab 3: remember the account on the device. Lab 4 saves it in SQLite.
-        new SessionManager(this).saveRegisteredUser(name, email, password);
         Toast.makeText(this, "Account created, please login", Toast.LENGTH_SHORT).show();
         finish();
     }

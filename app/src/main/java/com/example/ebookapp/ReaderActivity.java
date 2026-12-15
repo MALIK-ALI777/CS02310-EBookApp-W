@@ -38,7 +38,7 @@ public class ReaderActivity extends AppCompatActivity {
         });
 
         int bookId = getIntent().getIntExtra("bookId", -1);
-        Book book = BookData.getBookById(bookId);
+        Book book = new DBHelper(this).getBookById(bookId);
 
         ImageView btnBack = findViewById(R.id.btnBack);
         TextView tvReaderTitle = findViewById(R.id.tvReaderTitle);

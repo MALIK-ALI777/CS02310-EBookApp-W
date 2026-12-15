@@ -21,6 +21,8 @@ public class ManageBooksActivity extends AppCompatActivity
         implements AdminBookAdapter.OnDeleteClickListener {
 
     private AdminBookAdapter adapter;
+    private DBHelper db;
+    private java.util.ArrayList<Book> adminBooks;
     private TextView tvBookCount;
 
     @Override
@@ -40,7 +42,9 @@ public class ManageBooksActivity extends AppCompatActivity
         tvBookCount = findViewById(R.id.tvBookCount);
         RecyclerView rvAdminBooks = findViewById(R.id.rvAdminBooks);
 
-        adapter = new AdminBookAdapter(this, BookData.books, this);
+        db = new DBHelper(this);
+        adminBooks = db.getAllBooks();
+        adapter = new AdminBookAdapter(this, adminBooks, this);
         rvAdminBooks.setLayoutManager(new LinearLayoutManager(this));
         rvAdminBooks.setAdapter(adapter);
         updateCount();
@@ -62,13 +66,15 @@ public class ManageBooksActivity extends AppCompatActivity
     protected void onResume() {
         super.onResume();
         if (adapter != null) {
+            adminBooks.clear();
+            adminBooks.addAll(db.getAllBooks());
             adapter.notifyDataSetChanged();
             updateCount();
         }
     }
 
     private void updateCount() {
-        tvBookCount.setText("All books (" + BookData.books.size() + ")");
+        tvBookCount.setText("All books (" + adminBooks.size() + ")");
     }
 
     @Override
@@ -77,7 +83,8 @@ public class ManageBooksActivity extends AppCompatActivity
                 .setTitle("Remove book")
                 .setMessage("Are you sure you want to remove \"" + book.getTitle() + "\"?")
                 .setPositiveButton("Remove", (dialog, which) -> {
-                    BookData.books.remove(book);
+                    db.deleteBook(book.getId());
+                    adminBooks.remove(book);
                     adapter.notifyDataSetChanged();
                     updateCount();
                     Toast.makeText(this, "Book removed", Toast.LENGTH_SHORT).show();

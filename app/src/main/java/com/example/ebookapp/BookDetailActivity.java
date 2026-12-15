@@ -20,6 +20,8 @@ public class BookDetailActivity extends AppCompatActivity {
 
     private Book book;
     private Button btnFavorite;
+    private DBHelper db;
+    private SessionManager session;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,8 +34,13 @@ public class BookDetailActivity extends AppCompatActivity {
             return insets;
         });
 
+        db = new DBHelper(this);
+        session = new SessionManager(this);
         int bookId = getIntent().getIntExtra("bookId", -1);
-        book = BookData.getBookById(bookId);
+        book = db.getBookById(bookId);
+        if (book != null) {
+            book.setFavorite(db.isFavorite(session.getUserId(), book.getId()));
+        }
         if (book == null) {
             finish();
             return;
@@ -69,7 +76,8 @@ public class BookDetailActivity extends AppCompatActivity {
         });
 
         btnFavorite.setOnClickListener(v -> {
-            book.setFavorite(!book.isFavorite());
+            boolean nowFavorite = db.toggleFavorite(session.getUserId(), book.getId());
+            book.setFavorite(nowFavorite);
             updateFavoriteButton();
         });
     }

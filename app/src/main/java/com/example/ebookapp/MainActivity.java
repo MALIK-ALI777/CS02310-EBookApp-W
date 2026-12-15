@@ -23,6 +23,9 @@ import java.util.ArrayList;
 public class MainActivity extends AppCompatActivity implements BookAdapter.OnBookClickListener {
 
     private BookAdapter adapter;
+    private DBHelper db;
+    private SessionManager session;
+    private ArrayList<Book> allBooks;
     private ArrayList<Book> displayedBooks;
     private String selectedCategory = "All";
     private String searchText = "";
@@ -63,7 +66,10 @@ public class MainActivity extends AppCompatActivity implements BookAdapter.OnBoo
             });
         }
 
-        displayedBooks = new ArrayList<>(BookData.books);
+        db = new DBHelper(this);
+        session = new SessionManager(this);
+        allBooks = new ArrayList<>();
+        displayedBooks = new ArrayList<>();
         adapter = new BookAdapter(this, displayedBooks, this);
         rvBooks.setLayoutManager(new LinearLayoutManager(this));
         rvBooks.setAdapter(adapter);
@@ -100,11 +106,16 @@ public class MainActivity extends AppCompatActivity implements BookAdapter.OnBoo
         applyFilter();
     }
 
-    // Shows only books matching the selected category and the search text.
+    // Reloads books from the database, then applies search + category.
     private void applyFilter() {
         if (adapter == null) return;
+        allBooks = db.getAllBooks();
+        int userId = session.getUserId();
+        for (Book book : allBooks) {
+            book.setFavorite(db.isFavorite(userId, book.getId()));
+        }
         displayedBooks.clear();
-        for (Book book : BookData.books) {
+        for (Book book : allBooks) {
             boolean categoryOk = selectedCategory.equals("All")
                     || book.getCategory().equalsIgnoreCase(selectedCategory);
             boolean searchOk = searchText.isEmpty()
@@ -134,7 +145,8 @@ public class MainActivity extends AppCompatActivity implements BookAdapter.OnBoo
 
     @Override
     public void onFavoriteClick(Book book) {
-        book.setFavorite(!book.isFavorite());
+        boolean nowFavorite = db.toggleFavorite(session.getUserId(), book.getId());
+        book.setFavorite(nowFavorite);
         adapter.notifyDataSetChanged();
     }
 }

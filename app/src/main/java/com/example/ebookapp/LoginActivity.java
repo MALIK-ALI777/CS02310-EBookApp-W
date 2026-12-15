@@ -22,11 +22,13 @@ public class LoginActivity extends AppCompatActivity {
     private EditText etEmail, etPassword;
     private boolean isAdmin = false;
     private SessionManager session;
+    private DBHelper db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         session = new SessionManager(this);
+        db = new DBHelper(this);
 
         // If a session already exists, skip the login screen.
         if (session.isLoggedIn()) {
@@ -74,25 +76,23 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        if (isAdmin) {
-            // Only the admin account can log in as admin.
-            if (!email.equalsIgnoreCase("admin@ebook.com") || !password.equals("admin123")) {
-                showError("Invalid admin email or password");
-                return;
-            }
-        } else {
-            // If this email was registered in the app, the password must match.
-            String regEmail = session.getRegisteredEmail();
-            if (regEmail != null && regEmail.equalsIgnoreCase(email)
-                    && !password.equals(session.getRegisteredPassword())) {
-                showError("Incorrect password for this account");
-                return;
-            }
+        // Check the account in the database.
+        String role = db.loginUser(email, password);
+        if (role == null) {
+            showError("Invalid email or password");
+            return;
+        }
+
+        // The selected role must match the account's real role.
+        String selectedRole = isAdmin ? "admin" : "user";
+        if (!role.equals(selectedRole)) {
+            showError("This is a " + role + " account. Please select "
+                    + (role.equals("admin") ? "Admin" : "User") + " above.");
+            return;
         }
 
         tvLoginError.setVisibility(View.GONE);
-        String role = isAdmin ? "admin" : "user";
-        session.saveSession(email, role);
+        session.saveSession(db.getUserId(email), email, role);
         openHome(role);
     }
 

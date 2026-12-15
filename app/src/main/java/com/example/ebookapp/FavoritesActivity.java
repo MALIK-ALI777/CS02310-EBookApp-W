@@ -58,11 +58,11 @@ public class FavoritesActivity extends AppCompatActivity implements BookAdapter.
 
     private void loadFavorites() {
         favoriteBooks.clear();
-        for (Book book : BookData.books) {
-            if (book.isFavorite()) favoriteBooks.add(book);
-        }
+        DBHelper db = new DBHelper(this);
+        int userId = new SessionManager(this).getUserId();
+        favoriteBooks.addAll(db.getFavoriteBooks(userId));
         adapter.notifyDataSetChanged();
-        tvFavCount.setText(favoriteBooks.size() + " books saved");
+        tvFavCount.setText(favoriteBooks.size() + (favoriteBooks.size() == 1 ? " book saved" : " books saved"));
         layoutEmpty.setVisibility(favoriteBooks.isEmpty() ? View.VISIBLE : View.GONE);
         rvFavorites.setVisibility(favoriteBooks.isEmpty() ? View.GONE : View.VISIBLE);
     }
@@ -76,7 +76,8 @@ public class FavoritesActivity extends AppCompatActivity implements BookAdapter.
 
     @Override
     public void onFavoriteClick(Book book) {
-        book.setFavorite(!book.isFavorite());
+        DBHelper db = new DBHelper(this);
+        db.toggleFavorite(new SessionManager(this).getUserId(), book.getId());
         loadFavorites();
     }
 }
