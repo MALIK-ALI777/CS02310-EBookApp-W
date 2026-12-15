@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "705520777506",
+    "project_id": "ebookapp-mad",
+    "storage_bucket": "ebookapp-mad.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:705520777506:android:dbcf60f7118f0221240d7b",
+        "android_client_info": {
+          "package_name": "com.example.ebookapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAoWy4pmty0ZVlCkLjQjKJPv4kYquY0dHM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

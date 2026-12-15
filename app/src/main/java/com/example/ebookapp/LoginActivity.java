@@ -11,6 +11,8 @@ import android.widget.TextView;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+
+import com.google.firebase.auth.FirebaseAuth;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -76,24 +78,42 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        // Check the account in the database.
-        String role = db.loginUser(email, password);
-        if (role == null) {
-            showError("Invalid email or password");
+        if (isAdmin) {
+            // Admin is a local seeded account (SQLite), checked on the device.
+            String role = db.loginUser(email, password);
+            if (role == null || !"admin".equals(role)) {
+                showError("Invalid admin email or password");
+                return;
+            }
+            tvLoginError.setVisibility(View.GONE);
+            session.saveSession(db.getUserId(email), email, role);
+            openHome(role);
             return;
         }
 
-        // The selected role must match the account's real role.
-        String selectedRole = isAdmin ? "admin" : "user";
-        if (!role.equals(selectedRole)) {
-            showError("This is a " + role + " account. Please select "
-                    + (role.equals("admin") ? "Admin" : "User") + " above.");
+        if ("hassanmalikali777@gmail.com".equals(email)) {
+            showError("This is an admin account. Please select Admin above.");
             return;
         }
 
-        tvLoginError.setVisibility(View.GONE);
-        session.saveSession(db.getUserId(email), email, role);
-        openHome(role);
+        // Readers log in with Firebase Authentication (Lab 11).
+        try {
+            FirebaseAuth.getInstance()
+                    .signInWithEmailAndPassword(email, password)
+                    .addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            // Keep a local row too, favorites are stored per local user.
+                            db.registerUser(email, email, password);
+                            tvLoginError.setVisibility(View.GONE);
+                            session.saveSession(db.getUserId(email), email, "user");
+                            openHome("user");
+                        } else {
+                            showError("Login failed: " + task.getException().getMessage());
+                        }
+                    });
+        } catch (Exception e) {
+            showError("Login failed: " + e.getMessage());
+        }
     }
 
     private void openHome(String role) {

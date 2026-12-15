@@ -15,6 +15,8 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
+import com.google.firebase.auth.FirebaseAuth;
+
 // Profile tab (Lab 6 fragment): user info, reader settings saved in
 // SharedPreferences (Lab 8), and logout.
 public class ProfileFragment extends Fragment {
@@ -69,6 +71,7 @@ public class ProfileFragment extends Fragment {
 
         Button btnLogout = view.findViewById(R.id.btnLogout);
         btnLogout.setOnClickListener(v -> {
+            try { FirebaseAuth.getInstance().signOut(); } catch (Exception ignored) {}
             session.clearSession();
             Intent intent = new Intent(requireContext(), LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
