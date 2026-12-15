@@ -45,15 +45,15 @@
             android:exported="false" />
 
         <activity
-            android:name=".FavoritesActivity"
-            android:exported="false" />
-
-        <activity
             android:name=".ManageBooksActivity"
             android:exported="false" />
 
         <activity
             android:name=".AddBookActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".EditBookActivity"
             android:exported="false" />
 
     </application>

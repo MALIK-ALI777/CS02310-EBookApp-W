@@ -51,6 +51,14 @@ public class ReaderActivity extends AppCompatActivity {
         Button btnPrev = findViewById(R.id.btnPrev);
         Button btnNext = findViewById(R.id.btnNext);
 
+        // Apply the reader settings saved on the Profile screen.
+        SessionManager session = new SessionManager(this);
+        fontSize = session.getReaderFontSize();
+        tvReaderText.setTextSize(fontSize);
+        if (session.isNightModeDefault()) {
+            toggleNightMode();
+        }
+
         pages = new ArrayList<>();
         if (book != null) {
             tvReaderTitle.setText(book.getTitle());

@@ -142,6 +142,18 @@ public class DBHelper extends SQLiteOpenHelper {
         return id;
     }
 
+    public String getUserName(String email) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.query("users", new String[]{"name"},
+                "email = ?", new String[]{email}, null, null, null);
+        String name = "";
+        if (cursor.moveToFirst()) {
+            name = cursor.getString(0);
+        }
+        cursor.close();
+        return name == null ? "" : name;
+    }
+
     // ---------- Books ----------
 
     public ArrayList<Book> getAllBooks() {
@@ -170,6 +182,13 @@ public class DBHelper extends SQLiteOpenHelper {
     public long addBook(Book book) {
         SQLiteDatabase db = getWritableDatabase();
         return db.insert("books", null, bookValues(book));
+    }
+
+    // Update operation of CRUD: saves edited book fields back to SQLite.
+    public int updateBook(Book book) {
+        SQLiteDatabase db = getWritableDatabase();
+        return db.update("books", bookValues(book), "id = ?",
+                new String[]{String.valueOf(book.getId())});
     }
 
     public void deleteBook(int bookId) {

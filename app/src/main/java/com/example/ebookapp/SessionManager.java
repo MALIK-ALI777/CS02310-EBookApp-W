@@ -11,6 +11,8 @@ public class SessionManager {
     private static final String KEY_USER_ID = "user_id";
     private static final String KEY_EMAIL = "email";
     private static final String KEY_ROLE = "role";
+    private static final String KEY_FONT_SIZE = "reader_font_size";
+    private static final String KEY_NIGHT_MODE = "reader_night_mode";
 
     private final SharedPreferences prefs;
 
@@ -42,7 +44,28 @@ public class SessionManager {
         return prefs.getString(KEY_ROLE, "user");
     }
 
+    // Reader settings from the Profile screen (Lab 8 SharedPreferences).
+    public void saveReaderFontSize(float size) {
+        prefs.edit().putFloat(KEY_FONT_SIZE, size).apply();
+    }
+
+    public float getReaderFontSize() {
+        return prefs.getFloat(KEY_FONT_SIZE, 18f);
+    }
+
+    public void saveNightModeDefault(boolean night) {
+        prefs.edit().putBoolean(KEY_NIGHT_MODE, night).apply();
+    }
+
+    public boolean isNightModeDefault() {
+        return prefs.getBoolean(KEY_NIGHT_MODE, false);
+    }
+
     public void clearSession() {
-        prefs.edit().clear().apply();
+        prefs.edit()
+                .remove(KEY_USER_ID)
+                .remove(KEY_EMAIL)
+                .remove(KEY_ROLE)
+                .apply();
     }
 }
