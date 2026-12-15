@@ -28,3 +28,15 @@ jobs:
           api-level: 34
           arch: x86_64
           script: gradle connectedDebugAndroidTest --stacktrace
+      - name: Pull screenshots
+        if: always()
+        run: |
+          mkdir -p screenshots
+          adb pull /sdcard/Android/data/com.example.ebookapp/files/screenshots/. screenshots/ || true
+          ls -la screenshots/ || true
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-screenshots
+          path: screenshots/
