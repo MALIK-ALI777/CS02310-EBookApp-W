@@ -62,10 +62,10 @@
 
                 <ImageView
                     android:id="@+id/imgCover"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:layout_gravity="center"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
                     android:contentDescription="Book cover"
+                    android:scaleType="centerCrop"
                     android:src="@drawable/ic_book" />
             </FrameLayout>
 

@@ -126,6 +126,23 @@ public class BookData {
                         + "His name was Muhammad, peace be upon him. Nobody in Makkah knew that this orphan child would change the whole world.",
                 "orange"));
 
+        // Online cover images (Lab 4: Glide). Open Library covers by ISBN.
+        String[] covers = {
+                "https://covers.openlibrary.org/b/isbn/9780062315007-M.jpg", // The Alchemist
+                "https://covers.openlibrary.org/b/isbn/9780132350884-M.jpg", // Clean Code
+                "https://covers.openlibrary.org/b/isbn/9780735211292-M.jpg", // Atomic Habits
+                "https://covers.openlibrary.org/b/isbn/9781612680194-M.jpg", // Rich Dad Poor Dad
+                "https://covers.openlibrary.org/b/isbn/9780135957059-M.jpg", // Pragmatic Programmer
+                "https://covers.openlibrary.org/b/isbn/9781455586691-M.jpg", // Deep Work
+                "https://covers.openlibrary.org/b/isbn/9780743273565-M.jpg", // Great Gatsby
+                "https://covers.openlibrary.org/b/isbn/9781585424337-M.jpg", // Think and Grow Rich
+                "https://picsum.photos/seed/riyad/300/420",
+                "https://picsum.photos/seed/nectar/300/420"
+        };
+        for (int i = 0; i < list.size() && i < covers.length; i++) {
+            list.get(i).setCoverUrl(covers[i]);
+        }
+
         return list;
     }
 }

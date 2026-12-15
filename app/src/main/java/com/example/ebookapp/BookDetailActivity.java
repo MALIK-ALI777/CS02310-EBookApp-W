@@ -15,6 +15,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.bumptech.glide.Glide;
+
 // Shows one book in detail, with Read Now and Add to Favorites.
 public class BookDetailActivity extends AppCompatActivity {
 
@@ -59,6 +61,12 @@ public class BookDetailActivity extends AppCompatActivity {
 
         coverBoxDetail.setBackgroundTintList(ColorStateList.valueOf(
                 ContextCompat.getColor(this, book.getCoverColorRes())));
+        ImageView imgCover = findViewById(R.id.imgCover);
+        Glide.with(this)
+                .load(book.getCoverUrl())
+                .placeholder(R.drawable.ic_book)
+                .error(R.drawable.ic_book)
+                .into(imgCover);
         tvTitle.setText(book.getTitle());
         tvAuthor.setText(book.getAuthor());
         tvRating.setText(String.valueOf(book.getRating()));

@@ -13,6 +13,8 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+
 import java.util.ArrayList;
 
 // Adapter for the book cards (item_book.xml), used on Home and Favorites.
@@ -48,6 +50,12 @@ public class BookAdapter extends RecyclerView.Adapter<BookAdapter.BookViewHolder
         holder.tvBookCategory.setText(book.getCategory());
         holder.coverBox.setBackgroundTintList(
                 ColorStateList.valueOf(ContextCompat.getColor(context, book.getCoverColorRes())));
+        // Online cover image with Glide (Lab 4); colored box shows while loading.
+        Glide.with(context)
+                .load(book.getCoverUrl())
+                .placeholder(R.drawable.ic_book)
+                .error(R.drawable.ic_book)
+                .into(holder.imgCover);
         holder.btnFav.setImageResource(book.isFavorite()
                 ? R.drawable.ic_favorite : R.drawable.ic_favorite_border);
 
@@ -62,12 +70,14 @@ public class BookAdapter extends RecyclerView.Adapter<BookAdapter.BookViewHolder
 
     static class BookViewHolder extends RecyclerView.ViewHolder {
         FrameLayout coverBox;
+        ImageView imgCover;
         TextView tvBookTitle, tvBookAuthor, tvBookCategory;
         ImageView btnFav;
 
         BookViewHolder(@NonNull View itemView) {
             super(itemView);
             coverBox = itemView.findViewById(R.id.coverBox);
+            imgCover = itemView.findViewById(R.id.imgCover);
             tvBookTitle = itemView.findViewById(R.id.tvBookTitle);
             tvBookAuthor = itemView.findViewById(R.id.tvBookAuthor);
             tvBookCategory = itemView.findViewById(R.id.tvBookCategory);

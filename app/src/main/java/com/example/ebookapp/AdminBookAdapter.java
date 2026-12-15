@@ -13,6 +13,8 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+
 import java.util.ArrayList;
 
 // Adapter for the admin book rows (item_book_admin.xml), used on Manage Books.
@@ -46,6 +48,11 @@ public class AdminBookAdapter extends RecyclerView.Adapter<AdminBookAdapter.Admi
         holder.tvAdminAuthorCat.setText(book.getAuthor() + " \u2022 " + book.getCategory());
         holder.coverBoxAdmin.setBackgroundTintList(
                 ColorStateList.valueOf(ContextCompat.getColor(context, book.getCoverColorRes())));
+        Glide.with(context)
+                .load(book.getCoverUrl())
+                .placeholder(R.drawable.ic_book)
+                .error(R.drawable.ic_book)
+                .into(holder.imgCoverAdmin);
         holder.btnDelete.setOnClickListener(v -> listener.onDeleteClick(book));
     }
 
@@ -56,12 +63,14 @@ public class AdminBookAdapter extends RecyclerView.Adapter<AdminBookAdapter.Admi
 
     static class AdminViewHolder extends RecyclerView.ViewHolder {
         FrameLayout coverBoxAdmin;
+        ImageView imgCoverAdmin;
         TextView tvAdminTitle, tvAdminAuthorCat;
         ImageView btnDelete;
 
         AdminViewHolder(@NonNull View itemView) {
             super(itemView);
             coverBoxAdmin = itemView.findViewById(R.id.coverBoxAdmin);
+            imgCoverAdmin = itemView.findViewById(R.id.imgCoverAdmin);
             tvAdminTitle = itemView.findViewById(R.id.tvAdminTitle);
             tvAdminAuthorCat = itemView.findViewById(R.id.tvAdminAuthorCat);
             btnDelete = itemView.findViewById(R.id.btnDelete);

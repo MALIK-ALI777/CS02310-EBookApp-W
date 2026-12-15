@@ -13,7 +13,7 @@ import java.util.ArrayList;
 public class DBHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "ebook.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
     public DBHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -37,7 +37,8 @@ public class DBHelper extends SQLiteOpenHelper {
                 "rating REAL, " +
                 "description TEXT, " +
                 "content TEXT, " +
-                "cover_color TEXT)");
+                "cover_color TEXT, " +
+                "cover_url TEXT)");
 
         db.execSQL("CREATE TABLE favorites (" +
                 "user_id INTEGER, " +
@@ -60,10 +61,15 @@ public class DBHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS favorites");
-        db.execSQL("DROP TABLE IF EXISTS books");
-        db.execSQL("DROP TABLE IF EXISTS users");
-        onCreate(db);
+        if (oldVersion < 2) {
+            // Version 2 adds online cover images (Lab 4, Glide).
+            db.execSQL("ALTER TABLE books ADD COLUMN cover_url TEXT");
+            for (Book book : BookData.createBooks()) {
+                ContentValues values = new ContentValues();
+                values.put("cover_url", book.getCoverUrl());
+                db.update("books", values, "title = ?", new String[]{book.getTitle()});
+            }
+        }
     }
 
     private ContentValues bookValues(Book book) {
@@ -76,11 +82,12 @@ public class DBHelper extends SQLiteOpenHelper {
         values.put("description", book.getDescription());
         values.put("content", book.getContent());
         values.put("cover_color", book.getCoverColor());
+        values.put("cover_url", book.getCoverUrl());
         return values;
     }
 
     private Book bookFromCursor(Cursor cursor) {
-        return new Book(
+        Book book = new Book(
                 cursor.getInt(cursor.getColumnIndexOrThrow("id")),
                 cursor.getString(cursor.getColumnIndexOrThrow("title")),
                 cursor.getString(cursor.getColumnIndexOrThrow("author")),
@@ -90,6 +97,9 @@ public class DBHelper extends SQLiteOpenHelper {
                 cursor.getString(cursor.getColumnIndexOrThrow("description")),
                 cursor.getString(cursor.getColumnIndexOrThrow("content")),
                 cursor.getString(cursor.getColumnIndexOrThrow("cover_color")));
+        int urlIndex = cursor.getColumnIndex("cover_url");
+        if (urlIndex >= 0) book.setCoverUrl(cursor.getString(urlIndex));
+        return book;
     }
 
     // ---------- Users ----------

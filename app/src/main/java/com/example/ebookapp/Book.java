@@ -12,6 +12,7 @@ public class Book {
     private String description;
     private String content;
     private String coverColor; // orange, blue, green, red or purple
+    private String coverUrl;   // online cover image, loaded with Glide (Lab 4)
     private boolean favorite;
 
     public Book(int id, String title, String author, String category, int pages,
@@ -51,6 +52,9 @@ public class Book {
 
     public String getContent() { return content; }
     public void setContent(String content) { this.content = content; }
+
+    public String getCoverUrl() { return coverUrl; }
+    public void setCoverUrl(String coverUrl) { this.coverUrl = coverUrl; }
 
     public String getCoverColor() { return coverColor; }
     public void setCoverColor(String coverColor) { this.coverColor = coverColor; }
