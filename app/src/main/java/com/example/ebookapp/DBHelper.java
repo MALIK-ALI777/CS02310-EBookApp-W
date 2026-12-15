@@ -47,8 +47,8 @@ public class DBHelper extends SQLiteOpenHelper {
         // Seed the admin account. Admins are never created from Register.
         ContentValues admin = new ContentValues();
         admin.put("name", "Admin");
-        admin.put("email", "admin@ebook.com");
-        admin.put("password", "admin123");
+        admin.put("email", "hassanmalikali777@gmail.com");
+        admin.put("password", "malik777");
         admin.put("role", "admin");
         db.insert("users", null, admin);
 

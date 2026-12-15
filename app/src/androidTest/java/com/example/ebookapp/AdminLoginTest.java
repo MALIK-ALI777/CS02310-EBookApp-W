@@ -32,9 +32,9 @@ public class AdminLoginTest {
     public void adminLoginOpensManageBooksWithSeededBooks() {
         onView(withId(R.id.tvRoleAdmin)).perform(scrollTo(), click());
         onView(withId(R.id.etEmail))
-                .perform(scrollTo(), typeText("admin@ebook.com"), closeSoftKeyboard());
+                .perform(scrollTo(), typeText("hassanmalikali777@gmail.com"), closeSoftKeyboard());
         onView(withId(R.id.etPassword))
-                .perform(scrollTo(), typeText("admin123"), closeSoftKeyboard());
+                .perform(scrollTo(), typeText("malik777"), closeSoftKeyboard());
         onView(withId(R.id.btnLogin)).perform(scrollTo(), click());
 
         onView(withId(R.id.btnAddBook)).check(matches(isDisplayed()));

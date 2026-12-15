@@ -14,8 +14,8 @@ A simple E-Book Android app built for the Mobile Application Development (MAD) c
 
 ### Admin login (for testing)
 
-- Email: `admin@ebook.com`
-- Password: `admin123`
+- Email: `hassanmalikali777@gmail.com`
+- Password: `malik777`
 - On the Login screen, select **Admin** before logging in.
 
 Readers create their own account from the Register screen, then log in with **User** selected.
