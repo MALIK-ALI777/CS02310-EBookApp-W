@@ -1,17 +1,14 @@
 package com.example.ebookapp;
 
-import static androidx.test.espresso.Espresso.onView;
-import static androidx.test.espresso.action.ViewActions.click;
-import static androidx.test.espresso.matcher.ViewMatchers.withId;
-
 import android.content.Context;
 import android.content.Intent;
 
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.uiautomator.UiDevice;
+import androidx.test.uiautomator.UiObject;
+import androidx.test.uiautomator.UiSelector;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -21,7 +18,8 @@ import java.io.File;
 
 // Walks through every screen of the app on the emulator and saves a PNG
 // screenshot of each one to the app's external files folder, so the
-// project document and slides can use real screenshots.
+// project document and slides can use real screenshots. Each screen is
+// captured independently so one slow screen cannot block the rest.
 @RunWith(AndroidJUnit4.class)
 public class ScreenshotTest {
 
@@ -37,84 +35,67 @@ public class ScreenshotTest {
         if (!shotDir.exists()) {
             shotDir.mkdirs();
         }
-        // Make sure the seeded admin + sample books exist.
         new DBHelper(context).getReadableDatabase();
     }
 
-    private void shot(String name) throws Exception {
-        Thread.sleep(1200);
-        device.takeScreenshot(new File(shotDir, name + ".png"));
-    }
-
-    private Intent intentFor(Class<?> activity, int bookId) {
+    private void open(Class<?> activity, int bookId) {
         Intent intent = new Intent(context, activity);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         if (bookId > 0) {
             intent.putExtra("bookId", bookId);
         }
-        return intent;
+        context.startActivity(intent);
     }
 
-    @Test
-    public void captureAllScreens() throws Exception {
-        try (ActivityScenario<SplashActivity> s =
-                     ActivityScenario.launch(intentFor(SplashActivity.class, -1))) {
-            Thread.sleep(600);
-            device.takeScreenshot(new File(shotDir, "01_splash.png"));
+    private void shot(String name, long waitMs) {
+        try {
+            Thread.sleep(waitMs);
+            device.takeScreenshot(new File(shotDir, name + ".png"));
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void capture(String name, Class<?> activity, int bookId, long waitMs) {
+        try {
+            open(activity, bookId);
+            shot(name, waitMs);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void tapText(String text) {
+        try {
+            UiObject item = device.findObject(new UiSelector().text(text));
+            if (item.exists()) {
+                item.click();
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Test(timeout = 240000)
+    public void captureAllScreens() {
+        capture("01_splash", SplashActivity.class, -1, 700);
+        capture("02_login", LoginActivity.class, -1, 1500);
+        capture("03_register", RegisterActivity.class, -1, 1500);
+
+        try {
+            open(MainActivity.class, -1);
+            shot("04_home", 2500);
+            tapText("Favorites");
+            shot("07_favorites", 1500);
+            tapText("Profile");
+            shot("08_profile", 2000);
+        } catch (Exception ignored) {
         }
 
-        try (ActivityScenario<LoginActivity> s =
-                     ActivityScenario.launch(intentFor(LoginActivity.class, -1))) {
-            shot("02_login");
-        }
-
-        try (ActivityScenario<RegisterActivity> s =
-                     ActivityScenario.launch(intentFor(RegisterActivity.class, -1))) {
-            shot("03_register");
-        }
-
-        try (ActivityScenario<MainActivity> s =
-                     ActivityScenario.launch(intentFor(MainActivity.class, -1))) {
-            shot("04_home");
-            onView(withId(R.id.nav_favorites)).perform(click());
-            shot("07_favorites");
-            onView(withId(R.id.nav_profile)).perform(click());
-            shot("08_profile");
-        }
-
-        try (ActivityScenario<BookDetailActivity> s =
-                     ActivityScenario.launch(intentFor(BookDetailActivity.class, 1))) {
-            shot("05_book_detail");
-        }
-
-        try (ActivityScenario<ReaderActivity> s =
-                     ActivityScenario.launch(intentFor(ReaderActivity.class, 1))) {
-            shot("06_reader");
-        }
-
-        try (ActivityScenario<ManageBooksActivity> s =
-                     ActivityScenario.launch(intentFor(ManageBooksActivity.class, -1))) {
-            shot("09_manage_books");
-        }
-
-        try (ActivityScenario<AddBookActivity> s =
-                     ActivityScenario.launch(intentFor(AddBookActivity.class, -1))) {
-            shot("10_add_book");
-        }
-
-        try (ActivityScenario<EditBookActivity> s =
-                     ActivityScenario.launch(intentFor(EditBookActivity.class, 1))) {
-            shot("11_edit_book");
-        }
-
-        try (ActivityScenario<ReadersActivity> s =
-                     ActivityScenario.launch(intentFor(ReadersActivity.class, -1))) {
-            shot("12_readers");
-        }
-
-        try (ActivityScenario<FeedbackActivity> s =
-                     ActivityScenario.launch(intentFor(FeedbackActivity.class, -1))) {
-            shot("13_feedback");
-        }
+        capture("05_book_detail", BookDetailActivity.class, 1, 2500);
+        capture("06_reader", ReaderActivity.class, 1, 2000);
+        capture("09_manage_books", ManageBooksActivity.class, -1, 2500);
+        capture("10_add_book", AddBookActivity.class, -1, 1500);
+        capture("11_edit_book", EditBookActivity.class, 1, 2000);
+        capture("12_readers", ReadersActivity.class, -1, 3000);
+        capture("13_feedback", FeedbackActivity.class, -1, 3000);
     }
 }
