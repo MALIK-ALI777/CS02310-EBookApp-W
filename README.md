@@ -97,16 +97,18 @@ Book deletes the row and its favorite rows after an AlertDialog (Delete).
 2. Let Gradle sync finish (it downloads the AndroidX, Material and Glide
    libraries).
 3. Run the app on an emulator or a phone (minSdk 24).
-4. Register as a reader, or log in as admin with the credentials above.
+4. Register as a reader, or log in as admin with the credentials provided at the demo.
 
 ## Screenshots
 
-Screenshots to be added here (Splash, Login, Home, Book Details, Reader,
-Favorites, Profile, Manage Books, Add/Edit Book).
+Screenshots of every screen (Splash, Login, Register, Home, Book Details,
+Reader, Favorites, Profile, Manage Books, Add/Edit Book, Readers and
+Feedback) are included in the project document and presentation slides
+submitted with this project.
 
 ## Known limitations
 
 - Passwords are stored as plain text in the local SQLite database. Hashing
   (for example SHA-256) was left out to keep the code simple for the course.
 - Reader paging splits the book text by paragraphs (two paragraphs per page).
-- Firebase features (Labs 9-12) are added in the next stage.
+- Firebase is used in test mode for this course project.
