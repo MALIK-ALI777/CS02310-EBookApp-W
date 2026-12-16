@@ -11,9 +11,6 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-
 // Animated splash screen (Lab 5). Shows the app logo and name for two
 // seconds, then opens Home if a session exists, otherwise Login.
 public class SplashActivity extends AppCompatActivity {
@@ -35,14 +32,6 @@ public class SplashActivity extends AppCompatActivity {
             if (session.isLoggedIn() && "admin".equals(session.getRole())) {
                 intent = new Intent(this, ManageBooksActivity.class);
             } else if (session.isLoggedIn()) {
-                intent = new Intent(this, MainActivity.class);
-            } else if (FirebaseAuth.getInstance().getCurrentUser() != null) {
-                // Firebase auth-state check (Lab 11): still signed in.
-                FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-                String email = user.getEmail() == null ? "" : user.getEmail();
-                DBHelper db = new DBHelper(this);
-                db.registerUser(email, email, "");
-                session.saveSession(db.getUserId(email), email, "user");
                 intent = new Intent(this, MainActivity.class);
             } else {
                 intent = new Intent(this, LoginActivity.class);

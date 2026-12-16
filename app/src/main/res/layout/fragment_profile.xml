@@ -162,56 +162,12 @@
                 android:layout_height="wrap_content" />
         </LinearLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="Cloud profile (Firestore)"
-            android:textColor="@color/ebook_text"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvProfilePhone"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Phone: not added"
-            android:textColor="@color/ebook_text_secondary"
-            android:textSize="14sp" />
-
         <Button
             android:id="@+id/btnEditProfile"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="28dp"
             android:text="Edit Profile"
-            android:textSize="15sp" />
-
-        <Button
-            android:id="@+id/btnReaders"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="12dp"
-            android:text="View Readers"
-            android:textSize="15sp" />
-
-        <Button
-            android:id="@+id/btnFeedback"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="12dp"
-            android:text="Send Feedback"
-            android:textSize="15sp" />
-
-        <Button
-            android:id="@+id/btnDeleteProfile"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="12dp"
-            android:backgroundTint="@color/ebook_accent"
-            android:text="Delete Profile"
-            android:textColor="@color/ebook_white"
             android:textSize="15sp" />
 
         <Button
