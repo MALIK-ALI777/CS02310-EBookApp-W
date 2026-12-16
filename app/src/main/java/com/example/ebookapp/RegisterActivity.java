@@ -12,7 +12,15 @@ import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
@@ -76,17 +84,41 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        // Save the new reader in the local SQLite users table.
-        // The password is stored as a SHA-256 hash (see DBHelper).
-        boolean created = new DBHelper(this).registerUser(name, email, password);
-        if (!created) {
-            showError("An account with this email already exists");
-            return;
+        // Create the account with Firebase Authentication (Lab 11).
+        try {
+            FirebaseAuth.getInstance()
+                    .createUserWithEmailAndPassword(email, password)
+                    .addOnCompleteListener(task -> {
+                        if (!task.isSuccessful()) {
+                            showError("Registration failed: "
+                                    + task.getException().getMessage());
+                            return;
+                        }
+                        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+                        // Save the user profile in Firestore (Lab 10/12 Create).
+                        Map<String, Object> profile = new HashMap<>();
+                        profile.put("name", name);
+                        profile.put("email", email);
+                        profile.put("phone", "");
+                        profile.put("role", "user");
+                        profile.put("created",
+                                new SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+                                        .format(new Date()));
+                        if (user != null) {
+                            FirebaseFirestore.getInstance()
+                                    .collection("users").document(user.getUid())
+                                    .set(profile);
+                        }
+                        // Local row as well, favorites are stored per local user.
+                        new DBHelper(this).registerUser(name, email, password);
+                        tvRegError.setVisibility(View.GONE);
+                        Toast.makeText(this, "Account created, please login",
+                                Toast.LENGTH_SHORT).show();
+                        finish();
+                    });
+        } catch (Exception e) {
+            showError("Registration failed: " + e.getMessage());
         }
-        tvRegError.setVisibility(View.GONE);
-        Toast.makeText(this, "Account created, please login",
-                Toast.LENGTH_SHORT).show();
-        finish();
     }
 
     private void showError(String message) {

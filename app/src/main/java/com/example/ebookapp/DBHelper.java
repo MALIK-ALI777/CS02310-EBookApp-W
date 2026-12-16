@@ -6,8 +6,6 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.ArrayList;
 
 // SQLite database for the app: users, books and per-user favorites.
@@ -15,7 +13,7 @@ import java.util.ArrayList;
 public class DBHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "ebook.db";
-    private static final int DATABASE_VERSION = 3;
+    private static final int DATABASE_VERSION = 2;
 
     public DBHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -51,7 +49,7 @@ public class DBHelper extends SQLiteOpenHelper {
         ContentValues admin = new ContentValues();
         admin.put("name", "Admin");
         admin.put("email", "hassanmalikali777@gmail.com");
-        admin.put("password", hashPassword("malik777"));
+        admin.put("password", "malik777");
         admin.put("role", "admin");
         db.insert("users", null, admin);
 
@@ -71,34 +69,6 @@ public class DBHelper extends SQLiteOpenHelper {
                 values.put("cover_url", book.getCoverUrl());
                 db.update("books", values, "title = ?", new String[]{book.getTitle()});
             }
-        }
-        if (oldVersion < 3) {
-            // Version 3 stores passwords as SHA-256 hashes, not plain text.
-            Cursor cursor = db.query("users", new String[]{"id", "password"},
-                    null, null, null, null, null);
-            while (cursor.moveToNext()) {
-                ContentValues values = new ContentValues();
-                values.put("password", hashPassword(cursor.getString(1)));
-                db.update("users", values, "id = ?",
-                        new String[]{String.valueOf(cursor.getInt(0))});
-            }
-            cursor.close();
-        }
-    }
-
-    // Security: passwords are never stored as plain text. Only the
-    // SHA-256 hash is saved, and login compares hashes.
-    public static String hashPassword(String password) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(password.getBytes(StandardCharsets.UTF_8));
-            StringBuilder hex = new StringBuilder();
-            for (byte b : hash) {
-                hex.append(String.format("%02x", b));
-            }
-            return hex.toString();
-        } catch (Exception e) {
-            return password;
         }
     }
 
@@ -140,7 +110,7 @@ public class DBHelper extends SQLiteOpenHelper {
         ContentValues values = new ContentValues();
         values.put("name", name);
         values.put("email", email);
-        values.put("password", hashPassword(password));
+        values.put("password", password);
         values.put("role", "user");
         long result = db.insert("users", null, values);
         return result != -1;
@@ -151,7 +121,7 @@ public class DBHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getReadableDatabase();
         Cursor cursor = db.query("users", new String[]{"role"},
                 "email = ? AND password = ?",
-                new String[]{email, hashPassword(password)}, null, null, null);
+                new String[]{email, password}, null, null, null);
         String role = null;
         if (cursor.moveToFirst()) {
             role = cursor.getString(0);
@@ -182,14 +152,6 @@ public class DBHelper extends SQLiteOpenHelper {
         }
         cursor.close();
         return name == null ? "" : name;
-    }
-
-    // Update operation: change the display name shown on the Profile tab.
-    public void updateUserName(String email, String name) {
-        SQLiteDatabase db = getWritableDatabase();
-        ContentValues values = new ContentValues();
-        values.put("name", name);
-        db.update("users", values, "email = ?", new String[]{email});
     }
 
     // ---------- Books ----------

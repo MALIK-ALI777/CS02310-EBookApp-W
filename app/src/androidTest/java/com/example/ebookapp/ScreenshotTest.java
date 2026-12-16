@@ -44,15 +44,7 @@ public class ScreenshotTest {
         if (!shotDir.exists()) {
             shotDir.mkdirs();
         }
-        DBHelper db = new DBHelper(context);
-        db.getReadableDatabase();
-        // Demo reader so Home/Profile/Favorites show real data.
-        db.registerUser("Malik Ali Hassan", "malik@example.com", "malik123");
-        int userId = db.getUserId("malik@example.com");
-        if (!db.isFavorite(userId, 1)) {
-            db.toggleFavorite(userId, 1);
-        }
-        new SessionManager(context).saveSession(userId, "malik@example.com", "user");
+        new DBHelper(context).getReadableDatabase();
     }
 
     private void open(Class<?> activity, int bookId) {
@@ -94,12 +86,8 @@ public class ScreenshotTest {
     @Test(timeout = 240000)
     public void captureAllScreens() {
         capture("01_splash", SplashActivity.class, -1, 700);
-        new SessionManager(context).clearSession();
         capture("02_login", LoginActivity.class, -1, 1500);
         capture("03_register", RegisterActivity.class, -1, 1500);
-        DBHelper db2 = new DBHelper(context);
-        new SessionManager(context).saveSession(
-                db2.getUserId("malik@example.com"), "malik@example.com", "user");
 
         try {
             open(MainActivity.class, -1);
@@ -116,6 +104,7 @@ public class ScreenshotTest {
         capture("09_manage_books", ManageBooksActivity.class, -1, 2500);
         capture("10_add_book", AddBookActivity.class, -1, 1500);
         capture("11_edit_book", EditBookActivity.class, 1, 2000);
-        new SessionManager(context).clearSession();
+        capture("12_readers", ReadersActivity.class, -1, 3000);
+        capture("13_feedback", FeedbackActivity.class, -1, 3000);
     }
 }

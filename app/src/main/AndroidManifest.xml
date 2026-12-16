@@ -56,7 +56,13 @@
             android:name=".EditBookActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ReadersActivity"
+            android:exported="false" />
 
+        <activity
+            android:name=".FeedbackActivity"
+            android:exported="false" />
 
     </application>
 

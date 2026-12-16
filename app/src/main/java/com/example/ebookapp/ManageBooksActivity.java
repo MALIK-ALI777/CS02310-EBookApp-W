@@ -54,6 +54,7 @@ public class ManageBooksActivity extends AppCompatActivity
                 startActivity(new Intent(ManageBooksActivity.this, AddBookActivity.class)));
 
         tvLogout.setOnClickListener(v -> {
+            try { com.google.firebase.auth.FirebaseAuth.getInstance().signOut(); } catch (Exception ignored) {}
             new SessionManager(this).clearSession();
             Intent intent = new Intent(ManageBooksActivity.this, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
