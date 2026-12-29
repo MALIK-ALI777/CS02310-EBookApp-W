@@ -91,7 +91,7 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        if ("hassanmalikali777@gmail.com".equals(email)) {
+        if (DBHelper.ADMIN_EMAIL.equals(email)) {
             showError("This is an admin account. Please select Admin above.");
             return;
         }

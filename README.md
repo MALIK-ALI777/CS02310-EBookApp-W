@@ -86,8 +86,8 @@ Book deletes the row and its favorite rows after an AlertDialog (Delete).
 - Firebase project: **EBookApp-MAD** (`ebookapp-mad`), Android app
   `com.example.ebookapp`, `app/google-services.json` included in the project
 - Authentication: Email/Password sign-in enabled
-- Cloud Firestore: `users` collection (user profiles), test mode rules
-- Realtime Database: `feedback` node (user feedback), test mode rules
+- Cloud Firestore: `users` collection (user profiles). Security rules are in `firestore.rules` in this repo (signed-in users only, own profile writable) — publish them in the Firebase console (Firestore > Rules) to replace the old test-mode rules
+- Realtime Database: `feedback` node (user feedback). Security rules are in `database.rules.json` in this repo (signed-in users only) — publish them in the Firebase console (Realtime Database > Rules) to replace the old test-mode rules
 - Gradle: google-services plugin, Firebase BoM, firebase-auth,
   firebase-firestore and firebase-database dependencies
 

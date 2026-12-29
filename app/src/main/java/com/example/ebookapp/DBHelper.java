@@ -12,6 +12,11 @@ import java.util.ArrayList;
 // On first run it seeds one admin account and the sample books.
 public class DBHelper extends SQLiteOpenHelper {
 
+    // First-run admin seed. Set these locally before the first run;
+    // never commit a real email or password to this public repo.
+    public static final String ADMIN_EMAIL = "admin@example.com";
+    public static final String ADMIN_PASSWORD = "CHANGE_ME_BEFORE_FIRST_RUN";
+
     private static final String DATABASE_NAME = "ebook.db";
     private static final int DATABASE_VERSION = 2;
 
@@ -48,8 +53,8 @@ public class DBHelper extends SQLiteOpenHelper {
         // Seed the admin account. Admins are never created from Register.
         ContentValues admin = new ContentValues();
         admin.put("name", "Admin");
-        admin.put("email", "hassanmalikali777@gmail.com");
-        admin.put("password", "malik777");
+        admin.put("email", ADMIN_EMAIL);
+        admin.put("password", ADMIN_PASSWORD);
         admin.put("role", "admin");
         db.insert("users", null, admin);
 
